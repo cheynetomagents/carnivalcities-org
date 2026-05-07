@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const cities = await getCollection('cities');
+
+const byCountry = cities.reduce<Record<string, typeof cities>>((acc, city) => {
+  const country = city.data.country;
+  if (!acc[country]) acc[country] = [];
+  acc[country].push(city);
+  return acc;
+}, {});
+
+const countries = Object.keys(byCountry).sort();
+---
+<Base title="Member Cities">
+  <h1 class="text-3xl font-bold mb-8">Member Cities</h1>
+
+  {countries.map((country) => (
+    <section class="mb-8">
+      <h2 class="text-xl font-semibold text-blue-900 mb-3 border-b pb-1">{country}</h2>
+      <ul class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {byCountry[country].map((city) => (
+          <li>
+            <a href={`/cities/${city.id}`} class="text-blue-700 hover:underline">
+              {city.data.title}
+            </a>
+            {city.data.memberSince && (
+              <span class="text-xs text-gray-400 ml-1">since {city.data.memberSince}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

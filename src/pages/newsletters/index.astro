@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const newsletters = (await getCollection('newsletters')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+---
+<Base title="Newsletters">
+  <h1 class="text-3xl font-bold mb-8">Newsletters</h1>
+
+  {newsletters.length === 0 && <p class="text-gray-500">No newsletters yet.</p>}
+
+  <ul class="space-y-4">
+    {newsletters.map((item) => (
+      <li>
+        <a href={`/newsletters/${item.id}`} class="text-lg font-medium text-blue-800 hover:underline">
+          {item.data.title}
+        </a>
+        <p class="text-sm text-gray-500">
+          {item.data.publishDate.toLocaleDateString('en-GB', { dateStyle: 'long' })}
+          {item.data.issue ? ` · Issue ${item.data.issue}` : ''}
+        </p>
+      </li>
+    ))}
+  </ul>
+</Base>

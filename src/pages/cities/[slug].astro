@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const cities = await getCollection('cities');
+  return cities.map((city) => ({ params: { slug: city.id }, props: { city } }));
+}
+
+const { city } = Astro.props;
+const { Content } = await render(city);
+---
+<Base title={city.data.title}>
+  {city.data.heroImage && (
+    <img src={city.data.heroImage} alt={city.data.title} class="w-full h-64 object-cover rounded-lg mb-6" />
+  )}
+
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold mb-1">{city.data.title}</h1>
+    <p class="text-gray-500">
+      {city.data.country}
+      {city.data.memberSince && ` · Member since ${city.data.memberSince}`}
+    </p>
+    {city.data.website && (
+      <a href={city.data.website} class="text-blue-700 hover:underline text-sm" target="_blank" rel="noopener">
+        {city.data.website}
+      </a>
+    )}
+  </div>
+
+  <article class="prose max-w-none">
+    <Content />
+  </article>
+
+  <a href="/cities" class="mt-8 inline-block text-blue-700 hover:underline text-sm">← All cities</a>
+</Base>

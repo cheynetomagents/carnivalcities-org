@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const news = (await getCollection('news')).sort(
+  (a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf()
+);
+---
+<Base title="News">
+  <h1 class="text-3xl font-bold mb-8">News</h1>
+
+  {news.length === 0 && <p class="text-gray-500">No news posts yet.</p>}
+
+  <ul class="space-y-6">
+    {news.map((item) => (
+      <li class="border-b pb-6">
+        <a href={`/news/${item.id}`} class="text-xl font-semibold text-blue-800 hover:underline">
+          {item.data.title}
+        </a>
+        <p class="text-sm text-gray-500 mt-1">
+          {item.data.publishDate.toLocaleDateString('en-GB', { dateStyle: 'long' })}
+          {item.data.country ? ` · ${item.data.country}` : ''}
+        </p>
+        {item.data.excerpt && <p class="text-gray-700 mt-2">{item.data.excerpt}</p>}
+      </li>
+    ))}
+  </ul>
+</Base>
